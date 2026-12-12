@@ -1,0 +1,1 @@
+{"name":"long-tail-momentum-screener","version":"1.0.0","type":"module","license":"MIT","description":"Rank small/mid-cap Solana ecosystem coins by momentum score from real CoinGecko data, with a paper-trading simulator.","scripts":{"fetch":"node scripts/fetch-data.mjs","serve":"python3 -m http.server 8080 --directory docs"}}

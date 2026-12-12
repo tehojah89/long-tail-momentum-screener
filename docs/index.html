@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solana Long-Tail Momentum Screener</title>
+<meta name="description" content="Rank small/mid-cap Solana ecosystem coins by momentum score from real CoinGecko data, then paper-trade them with a virtual $10,000.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <div class="brand"><span class="logo">◎</span><div>
+    <h1>Solana Long-Tail Momentum Screener</h1>
+    <p class="sub">Small/mid-cap Solana coins ranked by momentum — then paper-traded with a virtual $10,000.</p>
+  </div></div>
+  <div class="meta"><span id="updated">Loading…</span>
+  <span class="attr">Data: <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a></span></div>
+</div></header>
+
+<main class="wrap">
+  <section id="kpis" class="kpis"></section>
+
+  <section class="card">
+    <h2>🔥 Highest momentum right now</h2>
+    <p class="hint">Top 5 by momentum score. Click any coin in the screener below to trade it in the simulator.</p>
+    <div id="top5" class="top5"></div>
+  </section>
+
+  <section class="layout">
+    <div class="card screener">
+      <h2>Momentum screener</h2>
+      <div class="controls">
+        <input id="search" type="search" placeholder="Search symbol or name…">
+        <div class="chips" id="cap-chips">
+          <button data-cap="0" class="chip active">All caps</button>
+          <button data-cap="50000000" class="chip">&lt; $50M</button>
+          <button data-cap="250000000" class="chip">&lt; $250M</button>
+          <button data-cap="1000000000" class="chip">&lt; $1B</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="only-pool"> Has pool liquidity</label>
+      </div>
+      <p class="hint" id="row-count"></p>
+      <div class="table-wrap"><table id="screen-table">
+        <thead><tr>
+          <th data-key="rank" class="sortable">#</th>
+          <th data-key="name" class="sortable">Coin</th>
+          <th data-key="momentum_score" class="sortable num">Score</th>
+          <th data-key="price" class="sortable num">Price</th>
+          <th data-key="market_cap" class="sortable num">Mkt cap</th>
+          <th data-key="change_24h" class="sortable num">24h</th>
+          <th data-key="change_7d" class="sortable num">7d</th>
+          <th data-key="volume_24h" class="sortable num">Volume 24h</th>
+          <th data-key="volume_to_mcap" class="sortable num">Vol/MCap</th>
+          <th data-key="pool_liquidity_usd" class="sortable num">Pool liq.</th>
+          <th>7d trend</th><th></th>
+        </tr></thead><tbody></tbody>
+      </table></div>
+      <button id="show-all" class="btn ghost">Show all coins</button>
+    </div>
+
+    <aside class="card trade" id="trade-panel">
+      <h2>Paper trading</h2>
+      <p class="hint">Virtual $10,000. Trades execute at the snapshot prices on this page and persist in your browser (localStorage). No real money, no wallet.</p>
+      <div class="portfolio">
+        <div><span>Portfolio value</span><strong id="pf-value">—</strong></div>
+        <div><span>P&amp;L</span><strong id="pf-pnl">—</strong></div>
+        <div><span>Cash</span><strong id="pf-cash">—</strong></div>
+        <div><span>Holdings value</span><strong id="pf-holdings">—</strong></div>
+      </div>
+      <div class="trade-box">
+        <label>Coin</label>
+        <div id="selected-coin" class="selected">Pick a coin from the screener →</div>
+        <label for="trade-amount">Amount (USD)</label>
+        <input id="trade-amount" type="number" min="1" step="any" value="500">
+        <div class="quick">
+          <button data-amt="100">$100</button><button data-amt="500">$500</button>
+          <button data-amt="1000">$1,000</button><button data-amt="max">Max</button>
+        </div>
+        <div class="trade-btns">
+          <button id="buy-btn" class="btn buy">Buy</button>
+          <button id="sell-btn" class="btn sell">Sell</button>
+        </div>
+        <p id="trade-msg" class="msg"></p>
+      </div>
+      <h3 class="subhead">Holdings</h3>
+      <div id="holdings" class="holdings"><p class="hint">No positions yet — buy your first momentum coin.</p></div>
+      <h3 class="subhead">Trade history</h3>
+      <ul id="history" class="history"></ul>
+      <button id="reset-btn" class="btn ghost danger">Reset portfolio to $10,000</button>
+    </aside>
+  </section>
+
+  <section class="card">
+    <h2>How the momentum score works</h2>
+    <p>Every coin in the screened universe is percentile-ranked (0–100) on five components, then combined with fixed weights. A score of 90 means the coin beats ~90% of the long tail on a weighted basis — it is a <em>relative</em> rank, not a price prediction.</p>
+    <div id="weights" class="weights"></div>
+    <ul class="method-list">
+      <li><strong>Universe:</strong> CoinGecko's <code>solana-ecosystem</code> category, filtered to $5M–$3B market cap and ≥$100k 24h volume. Stablecoins, wrapped/bridged assets and liquid-staking receipts are excluded — their price action carries no momentum signal.</li>
+      <li><strong>Pool liquidity:</strong> deepest matched Solana DEX pool (reserve in USD) from CoinGecko's on-chain trending-pools + megafilter endpoints. A pool only counts if its base symbol matches <em>and</em> its price is within 2× the coin price (symbol-collision guard). When no pool matches, the liquidity weight is redistributed across the other components — never invented.</li>
+      <li><strong>Vol/MCap</strong> (24h volume ÷ market cap) is the turnover signal: small caps that suddenly trade a large fraction of their float are where momentum ignites.</li>
+      <li><strong>Paper trading</strong> fills at snapshot prices with no fees or slippage — a learning tool, not a backtest. Refresh the data snapshot and your holdings re-price against the new snapshot.</li>
+    </ul>
+  </section>
+
+  <section class="grid2">
+    <div class="card"><h2>Trending Solana pools <span class="tag">on-chain</span></h2>
+      <p class="hint">Live DEX pool trends from CoinGecko's on-chain API.</p><div id="trending-pools"></div></div>
+    <div class="card"><h2>Top Solana pools by 24h volume <span class="tag">megafilter</span></h2>
+      <p class="hint">Pro/Analyst megafilter, min. $100k 24h volume — where on-chain attention is trading.</p><div id="top-pools"></div></div>
+  </section>
+
+  <section class="card method">
+    <h2>Data &amp; method</h2>
+    <ul>
+      <li><strong>Source:</strong> CoinGecko API — <code>/coins/markets?category=solana-ecosystem</code> for the snapshot, <code>/onchain/networks/solana/trending_pools</code> and <code>/onchain/pools/megafilter?networks=solana</code> for pool liquidity. Every number comes from <code>docs/data/data.json</code>, generated by <code>scripts/fetch-data.mjs</code>. Nothing is fabricated.</li>
+      <li id="coverage"></li>
+      <li><strong>Not financial advice.</strong> Momentum in the long tail cuts both ways — that is exactly why the simulator uses virtual money.</li>
+    </ul>
+    <p class="attr">Data: <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> · Built for the Superteam Earn Long Tail hackathon (Trading &amp; Financial Markets track).</p>
+  </section>
+</main>
+<footer class="wrap foot"><span>Solana Long-Tail Momentum Screener — open source, data by CoinGecko.</span>
+<a href="https://github.com/tehojah89/long-tail-momentum-screener" target="_blank" rel="noopener">GitHub ↗</a></footer>
+<script src="app.js"></script>
+</body>
+</html>
